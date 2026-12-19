@@ -43,3 +43,23 @@ gates. General implementation permission is not paid-inference permission.
 
 Do not move or replace published tags. Correct a published problem in a new
 version and a newly reviewed catalog SHA-bump PR. No silent self-updating code.
+
+## Catalogue-only patch releases
+
+Catalogue refreshes (new or retired model ids, metadata only) do not wait for
+feature work. The release train prepares them as patch releases:
+
+```bash
+# Dry-run first: prints the id diff and target version, writes nothing.
+python3 scripts/catalogue-release.py --fallback /path/to/fallback_models.py     --models-json /path/to/models.json
+# Apply: syncs both fallback copies, README blocks, video/image catalogues,
+# bumps both component patch versions and prepends the changelog entry.
+python3 scripts/catalogue-release.py --fallback /path/to/fallback_models.py     --models-json /path/to/models.json --apply
+```
+
+The train refuses to run over non-catalogue changes and refuses to finish if
+the change escapes its catalogue allowlist, so feature code cannot ride a
+catalogue release. The `catalogue-release` workflow wraps the same script:
+manual dispatch, dry-run by default, and an explicit apply opens the
+patch-release PR. Steps 1, 2 and 4 to 9 above still apply; the train only
+replaces the hand-syncing in step 3. Tagging and publishing remain owner-run.
