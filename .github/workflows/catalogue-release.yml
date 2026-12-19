@@ -56,7 +56,7 @@ jobs:
           fi
           python3 scripts/catalogue-release.py $args
       - name: Apply, test and open the patch-release PR
-        if: inputs.apply
+        if: ${{ inputs.apply }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
