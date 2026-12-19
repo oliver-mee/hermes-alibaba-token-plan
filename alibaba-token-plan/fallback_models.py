@@ -16,8 +16,9 @@
 # Always handle 'Access to model denied' at call time regardless: a LAPSED subscription
 # still lists its full catalogue on /models and then denies every completion.
 
-# PERSONAL: 12 chat models
+# PERSONAL: 15 chat models
 PERSONAL_MODELS = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -28,12 +29,15 @@ PERSONAL_MODELS = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
 )
 
-# TEAM: 19 chat models
+# TEAM: 23 chat models
 TEAM_MODELS = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -45,11 +49,14 @@ TEAM_MODELS = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "kimi-k2.7-code",
+    "kimi-k3.1-pro",
     "kimi-k2.6",
     "kimi-k2.5",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
     "glm-5.1",
     "glm-5",
     "MiniMax-M2.5",
@@ -76,7 +83,9 @@ MEDIA_MODELS = (
     ('happyhorse-1.1-t2v', 'video', ('team', 'personal'), ('global', 'cn')),
     ('happyhorse-1.1-i2v', 'video', ('team', 'personal'), ('global', 'cn')),
     ('happyhorse-1.1-r2v', 'video', ('team', 'personal'), ('global', 'cn')),
+    ('decision-model', 'decision', ('team', 'personal'), ('global', 'cn')),
     ('wan3.0-video', 'video', ('team', 'personal'), ('global', 'cn')),
+    ('happywan', 'video', ('team', 'personal'), ('global', 'cn')),
 )
 
 DEFAULT_MODEL = "qwen3.7-plus"

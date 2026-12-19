@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parent.parent
 GLOBAL_URL = "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
 CN_URL = "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
 PERSONAL_MODELS = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -23,10 +24,13 @@ PERSONAL_MODELS = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
 )
 TEAM_MODELS = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -38,11 +42,14 @@ TEAM_MODELS = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "kimi-k2.7-code",
+    "kimi-k3.1-pro",
     "kimi-k2.6",
     "kimi-k2.5",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
     "glm-5.1",
     "glm-5",
     "MiniMax-M2.5",
@@ -181,6 +188,11 @@ def test_discovery_filters_personal_and_preserves_canonical_order(
             "qwen3.6-flash",
             "qwen3.7-max",
             "glm-5.3",
+            "glm-5.4",
+            "qwen4-max",
+            "deepseek-v4.1-flash-1214",
+            "happywan",
+            "decision-model",
             "unknown-preview",
         ],
     )
@@ -237,7 +249,7 @@ def test_hybrid_models_only_receive_explicit_reasoning_toggle(mock_providers_pac
     profile = load_plugin().alibaba_token_plan
     # qwen3.8-max is hybrid too, but additionally maps reasoning_effort, so it
     # gets its own test below rather than the generic no-effort expectation.
-    hybrid = [model for model in TEAM_MODELS if model not in {"qwen3.8-max", "MiniMax-M2.5", "glm-5.3"}]
+    hybrid = [model for model in TEAM_MODELS if model not in {"qwen3.8-max", "MiniMax-M2.5", "glm-5.3", "glm-5.4", "kimi-k3.1-pro"}]
     for model in hybrid:
         assert profile.build_api_kwargs_extras(model=model, reasoning_config=None) == ({}, {})
         assert profile.build_api_kwargs_extras(
@@ -287,7 +299,7 @@ def test_always_thinking_guard_and_unknown_isolation(mock_providers_package):
     profile = load_plugin().alibaba_token_plan
     # MiniMax-M2.5 and glm-5.3 reject enable_thinking:false at the gateway
     # (400 'restricted to True'), so the plugin must never send the toggle off.
-    for model in ("MiniMax-M2.5", "glm-5.3"):
+    for model in ("MiniMax-M2.5", "glm-5.3", "glm-5.4", "kimi-k3.1-pro"):
         assert profile.build_api_kwargs_extras(
             model=model,
             reasoning_config={"enabled": False},
@@ -402,7 +414,7 @@ def _read_manifest():
 def test_chat_manifest_matches_release_version():
     scalars, _ = _read_manifest()
     assert scalars["kind"] == "model-provider"
-    assert scalars["version"] == "2.0.1"
+    assert scalars["version"] == "2.0.2"
 
 
 def test_manifest_declares_v2_metadata():

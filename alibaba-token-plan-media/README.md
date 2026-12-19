@@ -2,7 +2,7 @@
 
 One opt-in Hermes plugin registers image generation/editing, asynchronous video,
 whole-file speech synthesis and file transcription through the standard native
-tools and voice pipeline. Both chat and media components are version 2.0.1.
+tools and voice pipeline. Both chat and media components are version 2.0.2.
 Requires Hermes v0.22.0+; chat is a separate component.
 The generated catalogue is bundled here, so this package works without chat.
 

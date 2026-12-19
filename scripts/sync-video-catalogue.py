@@ -18,6 +18,7 @@ for model, kind, tiers, regions in rows:
         "happyhorse-1.1-i2v": (["720p"], "Requires image_url; 5s, 720p, source ratio; live validation pending"),
         "happyhorse-1.1-r2v": (["720p"], "Requires 1–9 reference_image_urls, not image_url; 5s, 720p, 16:9; live validation pending"),
         "wan3.0-video": (["480p", "720p"], "Text prompt only; 5s, 480p/720p, adaptive ratio; live validation pending"),
+        "happywan": (["480p", "720p"], "Text prompt only; 5s, 480p/720p, adaptive ratio; reference/media modes gated; live validation pending"),
     }
     resolution, strengths = subsets[model]  # New IDs require an explicit contract review.
     output += f'    {dict(id=model, display=model, modalities=modes, tiers=tiers, regions=regions, resolutions=resolution, min_duration=5, max_duration=5, strengths=strengths)!r},\n'

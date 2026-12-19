@@ -215,7 +215,7 @@ def extra_body(profile, model, config):
     )
     return kwargs.get("extra_body", {})
 
-always_thinking = {"MiniMax-M2.5", "glm-5.3"}
+always_thinking = {"MiniMax-M2.5", "glm-5.3", "glm-5.4", "kimi-k3.1-pro"}
 for model in (model for model in team if model not in {"qwen3.8-max"} | always_thinking):
     assert extra_body(global_profile, model, None) == {}
     assert extra_body(global_profile, model, {"effort": "high"}) == {}
@@ -237,7 +237,7 @@ assert extra_body(
     "qwen3.8-max",
     {"enabled": False, "effort": "none"},
 ) == {"enable_thinking": False}
-for always_model in ("MiniMax-M2.5", "glm-5.3"):
+for always_model in ("MiniMax-M2.5", "glm-5.3", "glm-5.4", "kimi-k3.1-pro"):
     assert extra_body(global_profile, always_model, {"enabled": False}) == {}
     assert extra_body(global_profile, always_model, {"enabled": True}) == {"enable_thinking": True}
 assert extra_body(

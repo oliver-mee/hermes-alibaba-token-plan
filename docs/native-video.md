@@ -55,6 +55,7 @@ duration/resolution hints describe the implemented subset below, not vendor maxi
 | `happyhorse-1.1-i2v` | prompt + `image_url` | 5 seconds, 720p; image controls ratio |
 | `happyhorse-1.1-r2v` | prompt + 1–9 `reference_image_urls` | 5 seconds, 720p, 16:9 |
 | `wan3.0-video` | prompt | 5 seconds, **480p or 720p**, adaptive ratio |
+| `happywan` | prompt | 5 seconds, **480p or 720p**, adaptive ratio; reference/media modes gated, live validation pending |
 
 For Wan, an omitted resolution uses Hermes's native 720p default unchanged; pass
 `resolution: 480p` to request the lower documented tier. Other resolutions remain
@@ -62,7 +63,7 @@ gated. The [Wan task API](https://docs.qwencloud.com/api-reference/video-generat
 and [text-to-video guide](https://docs.qwencloud.com/developer-guides/video-generation/wan30-video),
 checked 2026-10-16, document the 720P contract; this is not Token Plan inference
 or billing evidence.
-The common 16:9 argument is ignored for Wan (adaptive) and i2v (source ratio),
+The common 16:9 argument is ignored for Wan and HappyWan (adaptive) and i2v (source ratio),
 and the result leaves `aspect_ratio` empty rather than fabricating an output ratio.
 HappyHorse uses `input.media` entries of type `first_frame` / `reference_image`;
 Wan keeps its exact unsuffixed ID. No automatic family or mode switching.
@@ -168,7 +169,7 @@ Copyright (c) 2025 Nous Research; its notice is preserved beside the backend.
 
 | Reference idea | Decision and implementation |
 |---|---|
-| FAL/OpenRouter per-model picker hints and capabilities | Adopted: generated strengths, resolution and duration metadata; independent nested copies prevent picker mutation. Real Hermes schema tests cover all four exact IDs. |
+| FAL/OpenRouter per-model picker hints and capabilities | Adopted: generated strengths, resolution and duration metadata; independent nested copies prevent picker mutation. Real Hermes schema tests cover the exact IDs. |
 | xAI profile-scoped credentials; OpenRouter resolves once per task | Retained and tested: canonical region/tier key lookup once, same bearer for submission/polling, no bearer on output download. |
 | OpenRouter/DeepInfra deadline-bounded polling | Retained and extended: optional shorter wait, bounded transient GET retries and native interrupt checks; never retry paid submission. |
 | FAL/xAI family routing and parameter clamping | Rejected: exact model selection and pre-payment validation preserve the requested subset and avoid silently changing modes or cost. |

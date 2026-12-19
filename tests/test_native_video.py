@@ -90,6 +90,7 @@ def test_region_and_key_isolation(video, wire, monkeypatch, profile):
     ("happyhorse-1.1-i2v", {"image_url": "synthetic-image"}, {"media": [{"type": "first_frame", "url": "synthetic-image"}]}),
     ("happyhorse-1.1-r2v", {"reference_image_urls": ["image1", "image2"]}, {"media": [{"type": "reference_image", "url": "image1"}, {"type": "reference_image", "url": "image2"}]}),
     ("wan3.0-video", {"resolution": "480p"}, {}),
+    ("happywan", {"resolution": "480p"}, {}),
 ])
 def test_exact_wire_shapes(video, wire, monkeypatch, model, inputs, expected):
     monkeypatch.setattr(video, "_source", lambda value: value)
@@ -99,11 +100,11 @@ def test_exact_wire_shapes(video, wire, monkeypatch, model, inputs, expected):
     assert payload["model"] == model
     assert payload["input"] == dict(prompt="A cloud", **expected)
     assert "size" not in payload["parameters"]
-    assert payload["parameters"]["resolution"] == ("480P" if model.startswith("wan") else "720P")
+    assert payload["parameters"]["resolution"] == ("480P" if model in ("wan3.0-video", "happywan") else "720P")
     if model.endswith("-i2v"):
         assert "ratio" not in payload["parameters"]
     else:
-        assert payload["parameters"]["ratio"] == ("adaptive" if model.startswith("wan") else "16:9")
+        assert payload["parameters"]["ratio"] == ("adaptive" if model in ("wan3.0-video", "happywan") else "16:9")
 
 
 @pytest.mark.parametrize("kwargs", [
@@ -113,6 +114,9 @@ def test_exact_wire_shapes(video, wire, monkeypatch, model, inputs, expected):
     {"model": "happyhorse-1.1-i2v"}, {"model": "happyhorse-1.1-r2v"},
     {"image_url": "/etc/passwd"}, {"reference_image_urls": ["x"] * 10},
     {"model": "wan3.0-video", "resolution": "480p", "image_url": "https://example.com/a.png"},
+    {"model": "happywan", "image_url": "https://example.com/a.png"},
+    {"model": "happywan", "reference_image_urls": ["https://example.com/a.png"]},
+    {"model": "happywan", "resolution": "1080p"},
 ])
 def test_invalid_before_payment(video, wire, kwargs):
     assert video.TokenPlanVideoProvider().generate("A cloud", **kwargs)["error_type"] == "invalid_request"

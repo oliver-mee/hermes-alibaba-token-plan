@@ -6,7 +6,7 @@
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) integration for Alibaba Token Plan: chat plus opt-in native image, video, speech synthesis and file transcription. Qwen Cloud is an alternate console view of the same plan, not a separate product.
 
-Version 2.0.1 contains two coordinated components: the improved, backward-compatible chat provider and `alibaba-token-plan-media`. A native Hermes pack installs both at the same reviewed commit. Media uses Hermes's normal tools and voice pipeline; no parallel tools or calling UI are added. See [validation](docs/validation.md) for native integration, package lifecycle and dated live/playback results.
+Version 2.0.2 contains two coordinated components: the improved, backward-compatible chat provider and `alibaba-token-plan-media`. A native Hermes pack installs both at the same reviewed commit. Media uses Hermes's normal tools and voice pipeline; no parallel tools or calling UI are added. See [validation](docs/validation.md) for native integration, package lifecycle and dated live/playback results.
 
 The major version marks the move from the 1.x chat-only distribution to a
 coordinated chat and media installation. Native pack consent enables both
@@ -130,9 +130,9 @@ Do not put keys in source files, `config.yaml`, screenshots, or logs. Token Plan
 Authenticated `/models` discovery remains enabled. The response is intersected with each provider's own measured tier catalogue, preserving canonical order and excluding image, video, audio, and unknown IDs. One explicit exception is `UNLISTED_MODELS`: IDs that are absent from `/models` but have been proven callable by exact ID are retained so they remain selectable.
 
 <!-- BEGIN GENERATED:tier-summary -->
-- Personal keys currently resolve to 12 chat models.
-- Team keys currently resolve to 19 chat models.
-- If discovery fails or no key is configured, the Personal providers use the Personal list of 12 as the offline fallback; the Team providers fall back to the Team list of 19.
+- Personal keys currently resolve to 15 chat models.
+- Team keys currently resolve to 23 chat models.
+- If discovery fails or no key is configured, the Personal providers use the Personal list of 15 as the offline fallback; the Team providers fall back to the Team list of 23.
 <!-- END GENERATED -->
 
 The catalogue lives in `alibaba-token-plan/fallback_models.py`, a generated file
@@ -142,10 +142,12 @@ callable despite being absent from `/models`. Update it by regenerating upstream
 and copying the file over, never by hand-editing the tuples.
 
 The current export follows the public wiki's
-[2026-10-23 snapshot](https://github.com/oliver-mee/alibaba-token-plan-wiki/blob/56533ed251c632925f5242070c136542de07cd10/data/models.json).
-It includes `deepseek-v4.1-flash-1017` in both chat tiers and has no current
-unlisted chat exceptions. `deepseek-v4-pro-0813` is listed again; its older
-absence observations are historical.
+[2026-12-19 snapshot](https://github.com/oliver-mee/alibaba-token-plan-wiki/blob/511135637072687c911326167e573e84a14f7aa6/data/models.json).
+It adds `qwen4-max`, `deepseek-v4.1-flash-1214` and `glm-5.4` to both chat
+tiers and `kimi-k3.1-pro` to Team only, and has no current unlisted chat
+exceptions. Listing is not entitlement proof: a 2026-12-19 probe of
+`kimi-k3.1-pro` on a Global Team seat returned `Access to model denied`, so
+that ID's inference acceptance remains unproven.
 
 `supports_health_check` is enabled so Hermes can check endpoint reachability, but
 `GET /models` is not proof that every exact-ID model is listed or that a lapsed
@@ -155,42 +157,49 @@ evidence remain separate from current inference acceptance.
 ### Personal chat catalogue and offline fallback
 
 <!-- BEGIN GENERATED:personal-catalogue -->
-1. `qwen3.8-max`
-2. `qwen3.8-flash`
-3. `qwen3.7-max`
-4. `qwen3.7-plus`
-5. `qwen3.6-flash`
-6. `deepseek-v4-pro`
-7. `deepseek-v4-pro-0813`
-8. `deepseek-v4-flash-0731`
-9. `deepseek-v4.1-flash`
-10. `deepseek-v4.1-flash-1017`
-11. `glm-5.2`
-12. `glm-5.3`
-<!-- END GENERATED -->
-
-### Team chat catalogue
-
-<!-- BEGIN GENERATED:team-catalogue -->
-1. `qwen3.8-max`
-2. `qwen3.8-flash`
-3. `qwen3.7-max`
-4. `qwen3.7-plus`
-5. `qwen3.6-plus`
+1. `qwen4-max`
+2. `qwen3.8-max`
+3. `qwen3.8-flash`
+4. `qwen3.7-max`
+5. `qwen3.7-plus`
 6. `qwen3.6-flash`
 7. `deepseek-v4-pro`
 8. `deepseek-v4-pro-0813`
 9. `deepseek-v4-flash-0731`
 10. `deepseek-v4.1-flash`
 11. `deepseek-v4.1-flash-1017`
-12. `kimi-k2.7-code`
-13. `kimi-k2.6`
-14. `kimi-k2.5`
-15. `glm-5.2`
-16. `glm-5.3`
-17. `glm-5.1`
-18. `glm-5`
-19. `MiniMax-M2.5`
+12. `deepseek-v4.1-flash-1214`
+13. `glm-5.2`
+14. `glm-5.3`
+15. `glm-5.4`
+<!-- END GENERATED -->
+
+### Team chat catalogue
+
+<!-- BEGIN GENERATED:team-catalogue -->
+1. `qwen4-max`
+2. `qwen3.8-max`
+3. `qwen3.8-flash`
+4. `qwen3.7-max`
+5. `qwen3.7-plus`
+6. `qwen3.6-plus`
+7. `qwen3.6-flash`
+8. `deepseek-v4-pro`
+9. `deepseek-v4-pro-0813`
+10. `deepseek-v4-flash-0731`
+11. `deepseek-v4.1-flash`
+12. `deepseek-v4.1-flash-1017`
+13. `deepseek-v4.1-flash-1214`
+14. `kimi-k2.7-code`
+15. `kimi-k3.1-pro`
+16. `kimi-k2.6`
+17. `kimi-k2.5`
+18. `glm-5.2`
+19. `glm-5.3`
+20. `glm-5.4`
+21. `glm-5.1`
+22. `glm-5`
+23. `MiniMax-M2.5`
 <!-- END GENERATED -->
 
 `qwen3.7-plus` is the recommended general default. `qwen3.6-flash` is the Hermes auxiliary model.
@@ -221,22 +230,22 @@ entitlement does not establish successful inference or a measured credit charge.
 - `happyhorse-1.1-t2v` (video; team, personal; global, cn)
 - `happyhorse-1.1-i2v` (video; team, personal; global, cn)
 - `happyhorse-1.1-r2v` (video; team, personal; global, cn)
+- `decision-model` (decision; team, personal; global, cn)
 - `wan3.0-video` (video; team, personal; global, cn)
+- `happywan` (video; team, personal; global, cn)
 <!-- END GENERATED -->
 
-## October 23 media catalogue update
+## December 19 catalogue update
 
-`qwen-image-3.0-pro` is vendor-released and now Token Plan-listed, not a future
-launch. Explicitly select it using the existing native image provider; working
-Image2/Wan selections and fallback defaults are unchanged. Generation/editing
-is covered with mocked native dispatch, not paid Image3 inference.
-
-File ASR now has four isolated accounts. Keep `alibaba-token-plan-asr` for Global
-Personal, or explicitly select `alibaba-token-plan-team-asr`,
-`alibaba-token-plan-cn-asr`, or `alibaba-token-plan-cn-team-asr`. Each uses only
-its own region/tier key. Listing does not establish current Team/China inference
-or billing. Streaming remains disabled, with the conservative 180-second input
-bound unchanged. See [ASR](NATIVE-ASR.md).
+The non-chat catalogue grows from 12 to 14 rows. `happywan` joins the existing
+native video provider for explicit selection as a text-prompt-only subset
+(5 seconds, 480p/720p, adaptive ratio); its reference/media modes stay gated
+pending a verified wire contract, and no paid HappyWan inference was run.
+`decision-model` is recorded as non-chat entitlement metadata only: it is
+callable on the vendor's `/systemone` structured-decision route, not Chat
+Completions, and no decision provider is implemented here, so it never
+appears in a chat picker. Existing image, video, TTS and ASR selections and
+fallback defaults are unchanged.
 
 ## Native file transcription (opt-in)
 
@@ -253,7 +262,7 @@ See [setup and safety](NATIVE-ASR.md) and the authoritative
 Hermes reasoning controls are translated only for models whose Token Plan behaviour has been measured:
 
 - The hybrid models (the Team catalogue minus the always-thinking rows below) receive `enable_thinking` only when Hermes explicitly enables or disables reasoning.
-- `MiniMax-M2.5` and `glm-5.3` are always-thinking. The plugin never sends `enable_thinking: false` to them (gateway probe 2026-09-18: `glm-5.3` returns 400 `restricted to True` for the toggle, unlike its sibling `glm-5.2`, which can disable). (Its former companion `qwen3.8-max-preview` retired 2026-08-06; its GA successor `qwen3.8-max` is hybrid and can disable thinking.)
+- `MiniMax-M2.5`, `glm-5.3`, `glm-5.4` and `kimi-k3.1-pro` are treated as always-thinking: the plugin never sends `enable_thinking: false` to them. Gateway probes measured the 400 `restricted to True` rejection for `glm-5.3` (2026-09-18) and `glm-5.4` (2026-12-19); `kimi-k3.1-pro` is documented always-on with conflicting vendor toggle references and an unproven Team seat, so it gets the same guard. `qwen4-max` and `deepseek-v4.1-flash-1214` are hybrid.
 - `qwen3.8-max` effort maps as follows: `minimal` and `low` to `low`, `medium` to `medium`, and `high`, `xhigh` or `max` to `xhigh`.
 - Unknown models receive no provider-specific thinking fields.
 

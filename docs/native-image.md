@@ -46,7 +46,7 @@ a new model family.
 ## Install and configure
 
 Image is part of the combined `alibaba-token-plan-media` package, coordinated
-with chat at version 2.0.1. The release pack enables both components after
+with chat at the same release version. The release pack enables both components after
 interactive consent; select the desired image provider separately. See
 [installation](installation.md) for the pack and shell workflows.
 

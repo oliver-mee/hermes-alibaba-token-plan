@@ -207,16 +207,16 @@ class TokenPlanVideoProvider(VideoGenProvider):
             refs = [] if reference_image_urls is None else reference_image_urls
             if not isinstance(refs, list) or len(refs) > 9 or (image_url and refs):
                 raise ValueError("Use one first frame or up to nine references, never both")
-            is_wan = model_id == "wan3.0-video"
-            allowed_resolutions = ("480p", "720p") if is_wan else ("720p",)
+            is_adaptive = model_id in ("wan3.0-video", "happywan")
+            allowed_resolutions = ("480p", "720p") if is_adaptive else ("720p",)
             wanted_resolution = resolution.lower()
             if wanted_resolution not in allowed_resolutions:
                 raise ValueError("Select " + " or ".join(allowed_resolutions) + " for this documented model subset")
             inputs = {"prompt": prompt.strip()}
             params = {"duration": 5, "resolution": wanted_resolution.upper()}
-            if is_wan:
+            if is_adaptive:
                 if image_url or refs:
-                    raise ValueError("Wan image/reference modes are gated pending verified wire contracts")
+                    raise ValueError("Image/reference modes for this model are gated pending verified wire contracts")
                 params["ratio"] = "adaptive"
             elif model_id.endswith("-i2v"):
                 if not image_url or refs:
@@ -312,7 +312,7 @@ class TokenPlanVideoProvider(VideoGenProvider):
         except Exception:
             return fail("Task succeeded but safe caching failed. Recover the output from the task console; do not resubmit.", "download_failed")
         return success_response(video=str(saved), model=model_id, prompt=prompt,
-                                modality="image" if image_url or refs else "text", aspect_ratio="" if is_wan or image_url else aspect_ratio,
+                                modality="image" if image_url or refs else "text", aspect_ratio="" if is_adaptive or image_url else aspect_ratio,
                                 duration=5, provider=self.name, extra={"task_id": task_id})
 
 

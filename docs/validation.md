@@ -1,5 +1,20 @@
 # Validation
 
+## December 19 catalogue update
+
+The 2.0.2 update refreshes both generated `fallback_models.py` copies from
+the 2026-12-19 wiki snapshot (Personal chat 15, Team chat 23, non-chat media
+14), syncs the image catalogue export (no image rows changed), regenerates
+the README catalogue blocks and adds `happywan` to the native video picker
+as a text-prompt-only subset. `decision-model` is metadata only; no decision
+provider exists. Dated gateway probes on 2026-12-19 measured
+`deepseek-v4.1-flash-1214` hybrid thinking and `glm-5.4` always-thinking;
+`kimi-k3.1-pro` returned `Access to model denied` on the probed Global Team
+seat despite its Team listing. No paid HappyWan or decision-model inference
+was run for this release. Operator configuration, defaults, credentials and
+services were not changed. Offline test results are recorded in the release
+notes and CI for the exact release commit.
+
 ## October 23 catalogue and routing update
 
 The 2.0.1 update adds explicit Qwen Image 3.0 Pro generation/edit selection and

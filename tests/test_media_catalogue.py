@@ -13,6 +13,11 @@ def test_wan_media_and_retired_chat_separation():
     assert media['wan3.0-video'][1] == 'video'
     assert set(media['wan3.0-video'][2]) == {'personal', 'team'}
     assert set(media['wan3.0-video'][3]) == {'global', 'cn'}
+    assert media['happywan'][1] == 'video'
+    assert media['decision-model'][1] == 'decision'
+    assert len(cat.PERSONAL_MODELS) == 15
+    assert len(cat.TEAM_MODELS) == 23
+    assert len(cat.MEDIA_MODELS) == 14
     for chats in (cat.PERSONAL_MODELS, cat.TEAM_MODELS):
         assert not set(media).intersection(chats)
         assert not {'deepseek-v3.2', 'deepseek-v4-flash'}.intersection(chats)

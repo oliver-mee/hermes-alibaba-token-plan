@@ -108,10 +108,12 @@ _GROUP_KWARGS: dict[str, Any] = (
 )
 
 # Always-thinking rows: enable_thinking:false returns 400 on the gateway
-# (probed 2026-09-18 for glm-5.3 on the plan gateway; MiniMax guard is older).
-# Sending the toggle only when the user explicitly enables reasoning is safe:
-# the gateway accepts enable_thinking:true on both.
-_ALWAYS_THINKING_MODELS = {"minimax-m2.5", "glm-5.3"}
+# (probed 2026-09-18 for glm-5.3 and 2026-12-19 for glm-5.4 on the plan
+# gateway; MiniMax guard is older). kimi-k3.1-pro is documented always-on
+# (vendor references conflict on the toggle and its 2026-12-19 Team probe
+# seat was denied), so false is never sent to it either. Sending the toggle
+# only when the user explicitly enables reasoning is safe.
+_ALWAYS_THINKING_MODELS = {"minimax-m2.5", "glm-5.3", "glm-5.4", "kimi-k3.1-pro"}
 _HYBRID_THINKING_MODELS = {model.lower() for model in TEAM_MODELS} - _ALWAYS_THINKING_MODELS
 
 

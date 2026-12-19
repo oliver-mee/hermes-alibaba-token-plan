@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.0.2 (2026-12-19)
+
+- Refresh the generated catalogue from the 2026-12-19 wiki snapshot: Personal
+  chat 12 to 15 (`qwen4-max`, `deepseek-v4.1-flash-1214`, `glm-5.4`), Team
+  chat 19 to 23 (those three plus Team-only `kimi-k3.1-pro`), non-chat media
+  metadata 12 to 14 (`decision-model`, `happywan`). Both `fallback_models.py`
+  copies, the image catalogue export and generated README blocks are synced;
+  no image rows changed.
+- Never send `enable_thinking: false` to `glm-5.4` (gateway-probed
+  2026-12-19: 400 `restricted to True`) or `kimi-k3.1-pro` (documented
+  always-on; its 2026-12-19 Global Team probe seat returned
+  `Access to model denied`, so its inference acceptance is unproven).
+  `qwen4-max` and `deepseek-v4.1-flash-1214` are hybrid.
+- Add `happywan` to the existing native video provider as an explicit
+  text-prompt-only subset (5 seconds, 480p/720p, adaptive ratio, mocked
+  wire tests). Reference/media modes stay gated; no paid HappyWan inference
+  was run and no default or fallback order changes.
+- Record `decision-model` as non-chat metadata only. It uses the vendor
+  `/systemone` structured-decision route, not Chat Completions; no decision
+  provider is implemented and it never enters a chat picker.
+- No installed profiles, defaults, credentials or runtime configuration
+  were changed by this release.
+
 ## 2.0.1 (2026-10-23)
 
 - Add released, newly Token Plan-listed `qwen-image-3.0-pro` to the existing
