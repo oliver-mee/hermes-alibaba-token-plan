@@ -46,7 +46,7 @@ assert user_plugins == expected, user_plugins
 from agent import image_gen_registry, video_gen_registry, tts_registry
 assert len(image_gen_registry.get_provider('alibaba-token-plan').list_models()) == 3
 assert len(image_gen_registry.get_provider('alibaba-token-plan-team').list_models()) == 5
-assert len(video_gen_registry.get_provider('alibaba-token-plan').list_models()) == 4
+assert len(video_gen_registry.get_provider('alibaba-token-plan').list_models()) == 5
 for name in ('alibaba-token-plan', 'alibaba-token-plan-team', 'alibaba-token-plan-cn', 'alibaba-token-plan-cn-team'):
     tts = tts_registry.get_provider(name)
     assert tts.default_model() == 'qwen-audio-3.0-tts-plus'

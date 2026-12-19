@@ -32,7 +32,7 @@ manager = PluginManager()
 manager.discover_and_load()
 provider = video_gen_registry.get_provider("alibaba-token-plan")
 assert provider is not None, "Native plugin not discovered"
-assert len(provider.list_models()) == 4
+assert len(provider.list_models()) == 5
 assert not provider.is_available(), "Synthetic test home must have no credentials"
 assert provider.generate("A cloud")["error_type"] == "missing_credentials"
 from tools.video_generation_tool import _handle_video_generate

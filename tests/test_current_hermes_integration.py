@@ -42,6 +42,7 @@ from providers import get_provider_profile
 from providers.base import ProviderProfile
 
 personal = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -52,10 +53,13 @@ personal = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
 )
 team = (
+    "qwen4-max",
     "qwen3.8-max",
     "qwen3.8-flash",
     "qwen3.7-max",
@@ -67,11 +71,14 @@ team = (
     "deepseek-v4-flash-0731",
     "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash-1214",
     "kimi-k2.7-code",
+    "kimi-k3.1-pro",
     "kimi-k2.6",
     "kimi-k2.5",
     "glm-5.2",
     "glm-5.3",
+    "glm-5.4",
     "glm-5.1",
     "glm-5",
     "MiniMax-M2.5",
