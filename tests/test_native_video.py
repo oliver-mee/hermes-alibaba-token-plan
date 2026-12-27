@@ -40,6 +40,7 @@ def video(monkeypatch):
     monkeypatch.setitem(sys.modules, spec.name, mod)
     spec.loader.exec_module(mod)
     monkeypatch.setattr(mod, "_config", lambda: {})
+    mod.native_interrupted = mod.is_interrupted
     monkeypatch.setattr(mod, "is_interrupted", lambda: False)
     if os.environ.get("HERMES_NATIVE_TEST") == "1":
         from hermes_cli import config
@@ -389,13 +390,14 @@ def test_native_dynamic_schema(video, monkeypatch, model, resolution, refs):
     assert not {"audio", "seed", "upscale", "negative_prompt", "model"}.intersection(props)
 
 
-def test_real_hermes_interrupt_signal(video, wire):
+def test_real_hermes_interrupt_signal(video, wire, monkeypatch):
     if os.environ.get("HERMES_NATIVE_TEST") != "1":
         pytest.skip("Real Hermes interrupt runs in dedicated integration subprocess")
     try:
         from tools.context import is_interrupted, set_interrupt
     except ImportError:
         from tools.interrupt import is_interrupted, set_interrupt
+    monkeypatch.setattr(video, "is_interrupted", video.native_interrupted)
     set_interrupt(True)
     try:
         assert video.TokenPlanVideoProvider().generate("A cloud")["error_type"] == "cancelled"

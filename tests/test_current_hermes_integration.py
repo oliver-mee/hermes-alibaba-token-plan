@@ -115,7 +115,7 @@ assert cn_profile.base_url == cn_url
 assert global_profile.env_vars == global_env
 assert cn_profile.env_vars == cn_env
 assert global_profile.fallback_models == cn_profile.fallback_models == personal
-assert global_profile.default_aux_model == cn_profile.default_aux_model == "qwen3.6-flash"
+assert global_profile.default_aux_model == cn_profile.default_aux_model == "qwen3.8-flash"
 assert global_profile.supports_health_check is cn_profile.supports_health_check is True
 assert "DASHSCOPE_API_KEY" not in global_profile.env_vars
 
@@ -135,7 +135,7 @@ for profile in (global_profile, cn_profile):
     for alias in profile.aliases:
         assert get_provider_profile(alias) is profile
     assert any(p.slug == profile.name for p in CANONICAL_PROVIDERS)
-    assert _get_aux_model_for_provider(profile.name) == "qwen3.6-flash"
+    assert _get_aux_model_for_provider(profile.name) == "qwen3.8-flash"
 
 assert _infer_provider_from_url(global_url) == "alibaba-token-plan"
 assert _infer_provider_from_url(cn_url) == "alibaba-token-plan-cn"
@@ -196,12 +196,12 @@ try:
     assert "qwen-image-2.0" not in picker
     assert "deepseek-v4-pro-0813" in picker
 
-    ProviderProfile.fetch_models = lambda self, **kwargs: ["unknown", "wan2.7-image"]
     if getattr(global_profile, "picker_catalog", None):
         ProviderProfile.fetch_models = lambda self, **kwargs: ["qwen3.6-flash", "wan2.7-image"]
         assert provider_model_ids("alibaba-token-plan", force_refresh=True) == ["qwen3.6-flash"]
 
     # Older Hermes merges empty live replies with its offline fallback.
+    ProviderProfile.fetch_models = lambda self, **kwargs: ["unknown", "wan2.7-image"]
     assert global_profile.fetch_models(api_key="synthetic") == []
     picker = provider_model_ids("alibaba-token-plan")
     if getattr(global_profile, "picker_catalog", None):

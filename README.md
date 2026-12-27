@@ -212,7 +212,7 @@ evidence remain separate from current inference acceptance.
 23. `MiniMax-M2.5`
 <!-- END GENERATED -->
 
-`qwen3.7-plus` is the recommended general default. `qwen3.6-flash` is the Hermes auxiliary model.
+`qwen3.7-plus` is the recommended general default. `qwen3.8-flash` is the Hermes auxiliary default.
 
 ## Media catalogue
 

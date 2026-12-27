@@ -89,4 +89,4 @@ MEDIA_MODELS = (
 )
 
 DEFAULT_MODEL = "qwen3.7-plus"
-DEFAULT_AUX_MODEL = "qwen3.6-flash"
+DEFAULT_AUX_MODEL = "qwen3.8-flash"

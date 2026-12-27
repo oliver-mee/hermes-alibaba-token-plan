@@ -66,7 +66,7 @@ _PROMPT_CACHE_KEY_ARGS = (
 # path fallback keeps the module importable when a test or tool loads
 # __init__.py directly as a lone file.
 try:
-    from .fallback_models import PERSONAL_MODELS, TEAM_MODELS, UNLISTED_MODELS
+    from .fallback_models import DEFAULT_AUX_MODEL, PERSONAL_MODELS, TEAM_MODELS, UNLISTED_MODELS
 except ImportError:  # loaded without package context
     import importlib.util as _ilu
     from pathlib import Path as _Path
@@ -79,6 +79,7 @@ except ImportError:  # loaded without package context
     # fallback file that predates it so an old copy stays loadable.
     PERSONAL_MODELS, TEAM_MODELS = _fm.PERSONAL_MODELS, _fm.TEAM_MODELS
     UNLISTED_MODELS = getattr(_fm, "UNLISTED_MODELS", ())
+    DEFAULT_AUX_MODEL = getattr(_fm, "DEFAULT_AUX_MODEL", "qwen3.8-flash")
 
 # Auxiliary-task candidates in preference order, cheapest usable first. These
 # are intersected with the caller's live entitlement, so a tier that cannot
@@ -86,8 +87,8 @@ except ImportError:  # loaded without package context
 # model is also used for image work: qwen3.6-flash, qwen3.6-plus and
 # qwen3.7-plus are on the measured multimodal set, and qwen3.7-max is NOT,
 # despite the family name.
-_AUX_PREFERENCE = ("qwen3.6-flash", "deepseek-v4-flash-0731", "deepseek-v4-flash")
-_VISION_AUX_PREFERENCE = ("qwen3.6-flash", "qwen3.6-plus", "qwen3.7-plus")
+_AUX_PREFERENCE = (DEFAULT_AUX_MODEL, "qwen3.6-flash", "deepseek-v4-flash-0731", "deepseek-v4-flash")
+_VISION_AUX_PREFERENCE = (DEFAULT_AUX_MODEL, "qwen3.6-flash", "qwen3.6-plus", "qwen3.7-plus")
 
 _PICKER_PARAMETERS = inspect.signature(ProviderProfile).parameters
 _LEGACY_PICKER_GROUP = (
@@ -329,7 +330,7 @@ alibaba_token_plan = QwenTokenPlanProfile(
     # key gives the backend a stable per-session routing hint at zero cost.
     # Only passed on Hermes builds that accept the kwarg (see module top).
     **_PROMPT_CACHE_KEY_ARGS,
-    default_aux_model="qwen3.6-flash",
+    default_aux_model=DEFAULT_AUX_MODEL,
     fallback_models=PERSONAL_MODELS,
 )
 
@@ -358,7 +359,7 @@ alibaba_token_plan_cn = QwenTokenPlanProfile(
     # key gives the backend a stable per-session routing hint at zero cost.
     # Only passed on Hermes builds that accept the kwarg (see module top).
     **_PROMPT_CACHE_KEY_ARGS,
-    default_aux_model="qwen3.6-flash",
+    default_aux_model=DEFAULT_AUX_MODEL,
     fallback_models=PERSONAL_MODELS,
 )
 
@@ -396,7 +397,7 @@ alibaba_token_plan_team = QwenTokenPlanProfile(
     # key gives the backend a stable per-session routing hint at zero cost.
     # Only passed on Hermes builds that accept the kwarg (see module top).
     **_PROMPT_CACHE_KEY_ARGS,
-    default_aux_model="qwen3.6-flash",
+    default_aux_model=DEFAULT_AUX_MODEL,
     fallback_models=TEAM_MODELS,
 )
 
@@ -428,7 +429,7 @@ alibaba_token_plan_cn_team = QwenTokenPlanProfile(
     # key gives the backend a stable per-session routing hint at zero cost.
     # Only passed on Hermes builds that accept the kwarg (see module top).
     **_PROMPT_CACHE_KEY_ARGS,
-    default_aux_model="qwen3.6-flash",
+    default_aux_model=DEFAULT_AUX_MODEL,
     fallback_models=TEAM_MODELS,
 )
 
