@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.3 (2026-12-27)
 
 - Restore native image, video, speech and file transcription on Hermes 1.1.1.
   Exercise all four backends on the released Hermes revision in required CI.

@@ -1,5 +1,19 @@
 # Validation
 
+## December 27 Hermes compatibility update
+
+[PR 47](https://github.com/oliver-mee/hermes-alibaba-token-plan/pull/47)
+records released-Hermes integration tests and native package lifecycle checks.
+On Hermes 1.1.1, the Global Personal Token Plan produced a 768×768 image
+and a five-second 480p video of a red cube on a white desk. Local English ASR
+recognized the generated Opus clip as “Hi”. Automatic transcription of the
+first short clip returned Japanese. A second request on the same plan with
+the explicit English hint returned the exact words of the English fixture.
+
+Native title and image description selected `qwen3.8-flash` with thinking
+disabled in local Hermes tests with the task provider configured. Live
+auxiliary inference and other regional or tier credentials were not checked.
+
 ## December 19 catalogue update
 
 The 2.0.2 update refreshes both generated `fallback_models.py` copies from
