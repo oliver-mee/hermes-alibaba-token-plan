@@ -197,7 +197,7 @@ class QwenTokenPlanProfile(ProviderProfile):
     def resolve_aux_model(self, *, vision: bool = False) -> str:
         """Check the sole auxiliary model against the caller's live catalogue.
 
-        Text and vision use the same model and share the discovery cache.
+        Text and vision use the same model.
         Returning "" leaves the host's default_aux_model fallback in effect.
         """
         cache = getattr(self, "_aux_model_cache", None)
@@ -210,7 +210,7 @@ class QwenTokenPlanProfile(ProviderProfile):
             api_key, base_url = self._resolve_credentials()
             if not api_key:
                 return ""
-            cache_key = (base_url, hmac.digest(_AUX_CACHE_KEY, api_key.encode(), "sha256"))
+            cache_key = (vision, base_url, hmac.digest(_AUX_CACHE_KEY, api_key.encode(), "sha256"))
             if cache_key in cache:
                 return cache[cache_key]
             live = self.fetch_models(api_key=api_key, base_url=base_url, timeout=4.0)
