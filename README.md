@@ -281,17 +281,14 @@ Hermes reasoning controls are translated only for models whose Token Plan behavi
 - `qwen3.8-max` effort maps as follows: `minimal` and `low` to `low`, `medium` to `medium`, and `high`, `xhigh` or `max` to `xhigh`.
 - Unknown models receive no provider-specific thinking fields.
 
-The plugin does not force a provider-wide vision flag. Hermes reads per-model metadata from models.dev. Seven current chat models accept image and video input:
+Hermes uses per-model metadata for image attachments. The provider-wide
+vision flag describes support for images in tool results.
 
-- `qwen3.8-max`
-- `qwen3.7-plus`
-- `qwen3.6-plus`
-- `qwen3.6-flash`
-- `kimi-k2.7-code`
-- `kimi-k2.6`
-- `kimi-k2.5`
-
-The remaining chat models are text-only. Image and video generation IDs are intentionally excluded from this chat provider's picker.
+`qwen3.8-flash` accepts image and video input and returns text. Both the
+[Global model card](https://www.qwencloud.com/models/qwen3.8-flash) and the
+[Token Plan catalogue](https://github.com/oliver-mee/alibaba-token-plan-wiki/blob/d830e9831135fc13a7bc32eb460093f4d523be39/data/models.json)
+record those modalities. Image and video generation IDs stay outside the chat
+picker.
 
 ## Use
 

@@ -315,12 +315,7 @@ def test_always_thinking_guard_and_unknown_isolation(mock_providers_package):
 
 
 def test_all_profiles_declare_vision(mock_providers_package):
-    """7 of the plan's models take image and video input, gateway-measured.
-
-    Hermes gates image routing on the provider profile
-    (tools/vision_tools.py consults supports_vision), so leaving the default
-    False tells it these providers cannot do vision at all.
-    """
+    """Advertise the tool-result image capability on each registered profile."""
     mod = load_plugin()
     for name in (
         "alibaba_token_plan",
@@ -336,6 +331,14 @@ def test_aux_model_resolves_from_live_entitlement(mock_providers_package, monkey
     monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
     profile = load_plugin().alibaba_token_plan
     assert profile.resolve_aux_model() == "qwen3.6-flash"
+
+
+@pytest.mark.parametrize("vision", [False, True])
+def test_aux_prefers_qwen38_flash_when_entitled(mock_providers_package, monkeypatch, vision):
+    _set_live(monkeypatch, ["qwen3.6-flash", "qwen3.8-flash"])
+    monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
+    profile = load_plugin().alibaba_token_plan
+    assert profile.resolve_aux_model(vision=vision) == "qwen3.8-flash"
 
 
 def test_aux_model_falls_through_to_next_preference(mock_providers_package, monkeypatch):
