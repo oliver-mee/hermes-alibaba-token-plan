@@ -7,8 +7,8 @@
 - Group all four Token Plan providers under Qwen and preserve successful partial
   and empty model lists in the standard provider picker on Hermes 1.1.1.
   Hermes still controls first-time setup and explicit relay catalogue behaviour.
-- Make `qwen3.8-flash` the default auxiliary model on all four profiles.
-  Keep `qwen3.6-flash` in the live auxiliary preference lists.
+- Recommend `qwen4-max` as the main model on all four profiles and use
+  `qwen3.8-flash` as the sole plugin auxiliary choice for text and vision.
 - Pass documented language hints to Token Plan file transcription and read
   sentence-level transcripts when the top-level text is absent.
 - Restore the required PR-body policy check using a read-only pull request workflow.

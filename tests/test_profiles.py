@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import runpy
 import sys
 from pathlib import Path
 
@@ -95,7 +96,13 @@ def test_both_regions_register_from_one_plugin(mock_providers_package):
     assert set(global_profile.aliases).isdisjoint(cn_profile.aliases)
     assert set(global_profile.env_vars).isdisjoint(cn_profile.env_vars)
     assert global_profile.fallback_models == cn_profile.fallback_models == PERSONAL_MODELS
-    assert global_profile.default_aux_model == cn_profile.default_aux_model == "qwen3.8-flash"
+    for profile in mock_providers_package.values():
+        assert profile.fallback_models[0] == "qwen4-max"
+        assert profile.default_aux_model == "qwen3.8-flash"
+    for package in ("alibaba-token-plan", "alibaba-token-plan-media"):
+        catalogue = runpy.run_path(str(REPO / package / "fallback_models.py"))
+        assert catalogue["DEFAULT_MODEL"] == "qwen4-max"
+        assert catalogue["DEFAULT_AUX_MODEL"] == "qwen3.8-flash"
     assert global_profile.supports_health_check is cn_profile.supports_health_check is True
     assert (
         global_profile.supports_prompt_cache_key
@@ -328,37 +335,21 @@ def test_all_profiles_declare_vision(mock_providers_package):
         assert getattr(mod, name).supports_vision is True, name
 
 
-def test_aux_model_resolves_from_live_entitlement(mock_providers_package, monkeypatch):
-    _set_live(monkeypatch, ["qwen3.8-max", "qwen3.6-flash", "glm-5.2"])
-    monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
-    profile = load_plugin().alibaba_token_plan
-    assert profile.resolve_aux_model() == "qwen3.6-flash"
-
-
 @pytest.mark.parametrize("vision", [False, True])
-def test_aux_prefers_qwen38_flash_when_entitled(mock_providers_package, monkeypatch, vision):
+def test_aux_resolves_qwen38_flash_when_listed(mock_providers_package, monkeypatch, vision):
     _set_live(monkeypatch, ["qwen3.6-flash", "qwen3.8-flash"])
     monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
     profile = load_plugin().alibaba_token_plan
     assert profile.resolve_aux_model(vision=vision) == "qwen3.8-flash"
 
 
-def test_aux_model_falls_through_to_next_preference(mock_providers_package, monkeypatch):
-    """A tier without the cheapest candidate gets the next one, not nothing."""
-    _set_live(monkeypatch, ["qwen3.8-max", "deepseek-v4-flash-0731"])
+@pytest.mark.parametrize("vision", [False, True])
+def test_aux_does_not_substitute_other_models(mock_providers_package, monkeypatch, vision):
+    _set_live(monkeypatch, ["qwen3.6-flash", "qwen3.6-plus", "qwen3.7-plus",
+                           "deepseek-v4-flash-0731", "deepseek-v4-flash"])
     monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
     profile = load_plugin().alibaba_token_plan
-    assert profile.resolve_aux_model() == "deepseek-v4-flash-0731"
-
-
-def test_aux_model_vision_preference_skips_text_only_models(
-    mock_providers_package, monkeypatch
-):
-    """qwen3.7-max is text-only despite the family name; qwen3.7-plus is not."""
-    _set_live(monkeypatch, ["qwen3.7-max", "qwen3.7-plus"])
-    monkeypatch.setenv("ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY", "sk-sp-synthetic")
-    profile = load_plugin().alibaba_token_plan
-    assert profile.resolve_aux_model(vision=True) == "qwen3.7-plus"
+    assert profile.resolve_aux_model(vision=vision) == ""
 
 
 def test_aux_model_returns_empty_without_a_key(mock_providers_package, monkeypatch):

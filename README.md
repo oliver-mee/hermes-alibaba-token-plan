@@ -212,7 +212,11 @@ evidence remain separate from current inference acceptance.
 23. `MiniMax-M2.5`
 <!-- END GENERATED -->
 
-`qwen3.7-plus` is the recommended general default. `qwen3.8-flash` is the Hermes auxiliary default.
+`qwen4-max` is the recommended main model for all four profiles. `qwen3.8-flash`
+is the plugin's sole auxiliary choice for text and vision. Hermes can still
+inherit the primary model for tasks whose provider is set to `auto`. To use
+the plugin default for a task, select the Token Plan provider for that task
+and leave its model unset.
 
 ## Media catalogue
 
@@ -297,10 +301,10 @@ unverified. Image and video generation IDs stay outside the chat picker.
 
 ```bash
 hermes model
-hermes chat --provider alibaba-token-plan --model qwen3.7-plus          # Global, Personal
-hermes chat --provider alibaba-token-plan-team --model qwen3.6-plus     # Global, Team
-hermes chat --provider alibaba-token-plan-cn --model qwen3.7-plus       # China, Personal
-hermes chat --provider alibaba-token-plan-cn-team --model qwen3.6-plus  # China, Team
+hermes chat --provider alibaba-token-plan --model qwen4-max          # Global, Personal
+hermes chat --provider alibaba-token-plan-team --model qwen4-max     # Global, Team
+hermes chat --provider alibaba-token-plan-cn --model qwen4-max       # China, Personal
+hermes chat --provider alibaba-token-plan-cn-team --model qwen4-max  # China, Team
 ```
 
 Aliases remain available:

@@ -81,15 +81,6 @@ except ImportError:  # loaded without package context
     UNLISTED_MODELS = getattr(_fm, "UNLISTED_MODELS", ())
     DEFAULT_AUX_MODEL = getattr(_fm, "DEFAULT_AUX_MODEL", "qwen3.8-flash")
 
-# Auxiliary-task candidates in preference order, cheapest usable first. These
-# are intersected with the caller's live entitlement, so a tier that cannot
-# reach one falls through to the next. The vision list exists because an aux
-# model is also used for image work: qwen3.6-flash, qwen3.6-plus and
-# qwen3.7-plus are on the measured multimodal set, and qwen3.7-max is NOT,
-# despite the family name.
-_AUX_PREFERENCE = (DEFAULT_AUX_MODEL, "qwen3.6-flash", "deepseek-v4-flash-0731", "deepseek-v4-flash")
-_VISION_AUX_PREFERENCE = (DEFAULT_AUX_MODEL, "qwen3.6-flash", "qwen3.6-plus", "qwen3.7-plus")
-
 _PICKER_PARAMETERS = inspect.signature(ProviderProfile).parameters
 _LEGACY_PICKER_GROUP = (
     "alibaba-token-plan",
@@ -204,18 +195,10 @@ class QwenTokenPlanProfile(ProviderProfile):
         return api_key, base_url or self.base_url
 
     def resolve_aux_model(self, *, vision: bool = False) -> str:
-        """Return a live cheap model id for auxiliary tasks, or "".
+        """Check the sole auxiliary model against the caller's live catalogue.
 
-        ``default_aux_model`` is a constant in source, so it rots the moment
-        the plan retires that id: every auxiliary call then spends a round
-        trip 404ing. This catalogue does retire ids (``qwen3.8-max-preview``
-        left ``/models`` on 2026-08-06), so the cheap tier is resolved from
-        the caller's live entitlement instead.
-
-        Per the base contract this must be cheap, must never raise, and
-        returns "" so the caller falls through to ``default_aux_model``. The
-        result is cached per credential and endpoint because profiles can share
-        one process. Discovery is a ``GET /models``, which costs no tokens.
+        Text and vision use the same model and share the discovery cache.
+        Returning "" leaves the host's default_aux_model fallback in effect.
         """
         cache = getattr(self, "_aux_model_cache", None)
         if cache is None:
@@ -227,17 +210,12 @@ class QwenTokenPlanProfile(ProviderProfile):
             api_key, base_url = self._resolve_credentials()
             if not api_key:
                 return ""
-            cache_key = (vision, base_url, hmac.digest(_AUX_CACHE_KEY, api_key.encode(), "sha256"))
+            cache_key = (base_url, hmac.digest(_AUX_CACHE_KEY, api_key.encode(), "sha256"))
             if cache_key in cache:
                 return cache[cache_key]
             live = self.fetch_models(api_key=api_key, base_url=base_url, timeout=4.0)
-            if live:
-                entitled = {model.lower() for model in live}
-                preference = _VISION_AUX_PREFERENCE if vision else _AUX_PREFERENCE
-                resolved = next(
-                    (model for model in preference if model.lower() in entitled),
-                    "",
-                )
+            if live and DEFAULT_AUX_MODEL in live:
+                resolved = DEFAULT_AUX_MODEL
         except Exception:
             # Never raise from a client-resolution path. An empty string is
             # the documented "no answer" value and keeps default_aux_model.
