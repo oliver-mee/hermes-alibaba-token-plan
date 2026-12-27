@@ -17,7 +17,12 @@ import time
 import uuid
 
 from agent.tts_provider import TTSProvider
-from tools.interrupt import is_interrupted
+try:
+    from hermes_sdk.providers import interrupted as is_interrupted
+except ModuleNotFoundError as exc:
+    if exc.name not in {"hermes_sdk", "hermes_sdk.providers"}:
+        raise
+    from tools.interrupt import is_interrupted
 
 MAX_TEXT = 2000
 MAX_AUDIO = 16 * 1024 * 1024

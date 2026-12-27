@@ -8,6 +8,7 @@ import io
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 import stat
 import subprocess
@@ -18,7 +19,6 @@ import wave
 from agent.secret_scope import get_secret
 from agent.file_safety import get_read_block_error
 from agent.transcription_provider import TranscriptionProvider
-from tools.transcription_audio import _find_ffmpeg_binary, _find_ffprobe_binary
 
 class ASRError(ValueError):
     """Safe, locally authored error message."""
@@ -79,6 +79,23 @@ def wav_duration(data):
         if len(audio.readframes(frames)) != frames * 2:
             raise ASRError("Truncated WAV")
         return frames / 16000
+
+
+def _find_audio_binary(name):
+    # Preserve discovery for hosts whose login shell does not put Homebrew on PATH.
+    return shutil.which(name) or next(
+        (binary for directory in ("/opt/homebrew/bin", "/usr/local/bin")
+         if (binary := shutil.which(name, path=directory))),
+        None,
+    )
+
+
+def _find_ffmpeg_binary():
+    return _find_audio_binary("ffmpeg")
+
+
+def _find_ffprobe_binary():
+    return _find_audio_binary("ffprobe")
 
 
 def normalise(file_path):

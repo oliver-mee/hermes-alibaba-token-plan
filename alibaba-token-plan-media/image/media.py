@@ -39,13 +39,22 @@ def _https_url(url):
         raise ValueError("Image URL must resolve only to public addresses")
 
 
+def is_interrupted():
+    try:
+        from hermes_sdk.providers import interrupted
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"hermes_sdk", "hermes_sdk.providers"}:
+            raise
+        from tools.interrupt import is_interrupted as interrupted
+    return interrupted()
+
+
 def _download(url, cap):
     from tools.url_safety import create_ssrf_safe_client
     deadline = time.monotonic() + MEDIA_SECONDS
     _https_url(url)
     # Guarded Hermes transport validates DNS at connect; redirects are never followed.
     def check():
-        from tools.interrupt import is_interrupted
         if is_interrupted():
             raise ValueError("Image download interrupted")
         if time.monotonic() >= deadline:

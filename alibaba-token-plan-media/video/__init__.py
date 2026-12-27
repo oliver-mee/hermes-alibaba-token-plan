@@ -12,7 +12,12 @@ import time
 from urllib.parse import urlsplit
 
 from agent.secret_scope import get_secret_str
-from tools.interrupt import is_interrupted
+try:
+    from hermes_sdk.providers import interrupted as is_interrupted
+except ModuleNotFoundError as exc:
+    if exc.name not in {"hermes_sdk", "hermes_sdk.providers"}:
+        raise
+    from tools.interrupt import is_interrupted
 from agent.video_gen_provider import (
     VideoGenProvider, error_response, success_response, save_url_video,
 )

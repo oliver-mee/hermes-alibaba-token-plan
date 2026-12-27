@@ -232,12 +232,12 @@ def test_poll_bound_and_interruption(image, wire, monkeypatch):
     result = provider(image).generate("cloud")
     assert result["error_type"] == "timeout" and result["task_id"] == "job-1" and len(calls) == 3
     checks = iter([False, True])
-    monkeypatch.setattr(sys.modules["tools.interrupt"], "is_interrupted", lambda: next(checks))
+    monkeypatch.setattr(image, "is_interrupted", lambda: next(checks))
     replies.append({"output": {"task_id": "job-2"}})
     result = provider(image).generate("cloud")
     assert result["error_type"] == "interrupted" and result["task_id"] == "job-2"
     before = len(calls)
-    monkeypatch.setattr(sys.modules["tools.interrupt"], "is_interrupted", lambda: True)
+    monkeypatch.setattr(image, "is_interrupted", lambda: True)
     result = provider(image).generate("cloud")
     assert result["error_type"] == "interrupted" and result["task_id"] is None
     assert len(calls) == before and result["retry_safe"]
@@ -419,7 +419,7 @@ def test_download_observes_deadline_and_interrupt(image, monkeypatch, failure):
     clock, stopped, closed = [0.0], [], []
     monkeypatch.setattr(media.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(media, "_https_url", lambda url: None)
-    monkeypatch.setattr(sys.modules["tools.interrupt"], "is_interrupted", lambda: bool(stopped))
+    monkeypatch.setattr(media, "is_interrupted", lambda: bool(stopped))
     class Response:
         status_code, headers = 200, {"content-type": "image/png"}
         def __enter__(self): return self
@@ -450,7 +450,7 @@ def test_download_observes_deadline_and_interrupt(image, monkeypatch, failure):
 def test_late_poll_success_never_downloads(image, wire, monkeypatch, stop):
     clock, stopped = [0.0], []
     monkeypatch.setattr(image.time, "monotonic", lambda: clock[0])
-    monkeypatch.setattr(sys.modules["tools.interrupt"], "is_interrupted", lambda: bool(stopped))
+    monkeypatch.setattr(image, "is_interrupted", lambda: bool(stopped))
     calls, replies = wire
     replies.extend([{"output": {"task_id": "job-1"}}, success()])
     request = image._request
