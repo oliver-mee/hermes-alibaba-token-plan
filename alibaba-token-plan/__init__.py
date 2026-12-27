@@ -121,6 +121,31 @@ _HYBRID_THINKING_MODELS = {model.lower() for model in TEAM_MODELS} - _ALWAYS_THI
 class QwenTokenPlanProfile(ProviderProfile):
     """Shared catalogue and request behaviour for both Token Plan regions."""
 
+    def __post_init__(self):
+        parent_setup = getattr(super(), "__post_init__", None)
+        if parent_setup is not None:
+            parent_setup()
+        if "picker_catalog" in inspect.signature(ProviderProfile).parameters:
+            self.picker_catalog = self._picker_catalog
+
+    def _picker_catalog(self, _force_refresh: bool) -> list[str]:
+        # The ordinary profile consumer unions curated rows into a live answer.
+        # Hermes' picker hook is terminal for lists, including a successful empty one.
+        from hermes_cli.auth import resolve_api_key_provider_credentials
+
+        try:
+            credentials = resolve_api_key_provider_credentials(self.name)
+            key = credentials.get("api_key")
+            if isinstance(key, str) and key.strip():
+                live = self.fetch_models(api_key=key, base_url=credentials.get("base_url"))
+                if live is not None:
+                    return live
+        except Exception:
+            pass
+        # Match the host's short cache lifetime for a provisional catalogue.
+        from hermes_cli.models_catalog_static import CuratedFallbackModels
+        return CuratedFallbackModels(self.fallback_models)
+
     def fetch_models(
         self,
         *,

@@ -127,7 +127,11 @@ Do not put keys in source files, `config.yaml`, screenshots, or logs. Token Plan
 
 ## Personal and Team discovery
 
-Authenticated `/models` discovery remains enabled. The response is intersected with each provider's own measured tier catalogue, preserving canonical order and excluding image, video, audio, and unknown IDs. One explicit exception is `UNLISTED_MODELS`: IDs that are absent from `/models` but have been proven callable by exact ID are retained so they remain selectable.
+Authenticated `/models` discovery remains enabled. On Hermes 1.1.1, the plugin's
+normal provider picker keeps a successful partial or empty list and uses the
+tier fallback when discovery fails. First-time setup and explicit relay
+pickers still apply Hermes's own catalogue rules. Older Hermes versions
+without the picker hook also keep their existing merge behaviour. The response is intersected with each provider's own measured tier catalogue, preserving canonical order and excluding image, video, audio, and unknown IDs. One explicit exception is `UNLISTED_MODELS`: IDs that are absent from `/models` but have been proven callable by exact ID are retained so they remain selectable.
 
 <!-- BEGIN GENERATED:tier-summary -->
 - Personal keys currently resolve to 15 chat models.

@@ -197,11 +197,17 @@ try:
     assert "deepseek-v4-pro-0813" in picker
 
     ProviderProfile.fetch_models = lambda self, **kwargs: ["unknown", "wan2.7-image"]
-    # No current unlisted-chat exception survives a successful unknown-only
-    # response; Hermes may still choose its normal complete offline fallback.
+    if getattr(global_profile, "picker_catalog", None):
+        ProviderProfile.fetch_models = lambda self, **kwargs: ["qwen3.6-flash", "wan2.7-image"]
+        assert provider_model_ids("alibaba-token-plan", force_refresh=True) == ["qwen3.6-flash"]
+
+    # Older Hermes merges empty live replies with its offline fallback.
     assert global_profile.fetch_models(api_key="synthetic") == []
     picker = provider_model_ids("alibaba-token-plan")
-    assert "deepseek-v4-pro-0813" in picker
+    if getattr(global_profile, "picker_catalog", None):
+        assert picker == []
+    else:
+        assert "deepseek-v4-pro-0813" in picker
     assert "unknown" not in picker
     assert "wan2.7-image" not in picker
 
