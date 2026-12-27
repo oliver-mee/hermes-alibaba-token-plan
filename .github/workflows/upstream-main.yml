@@ -29,10 +29,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
+          python-version: "3.14"
       - name: Install Hermes and test dependencies
-        # Hermes imports ruamel.yaml on every Python but only declares it for
-        # 3.14+ (NousResearch/hermes-agent#122536). Drop once that merges.
+        # Hermes main declares its current pydantic and ruamel.yaml
+        # dependencies on Python 3.14+. Match the released Hermes lane.
         run: python -m pip install -e ./hermes-agent -r requirements-dev.txt ruamel.yaml rich requests python-dotenv "websockets>=14,<17"
       - name: Run discovery and runtime integration test
         env:
