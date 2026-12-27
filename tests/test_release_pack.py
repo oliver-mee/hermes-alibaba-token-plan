@@ -20,7 +20,7 @@ def test_release_pack_matches_both_component_versions():
     assert pack.count(f"ref: {sha}") == 2
     assert "subdir: alibaba-token-plan\n" in pack
     assert "subdir: alibaba-token-plan-media\n" in pack
-    assert 'version: "2.0.2"' in pack
+    assert 'version: "2.0.3"' in pack
     assert "config:" not in pack and "requires_env:" not in pack
     for name in ("alibaba-token-plan", "alibaba-token-plan-media"):
-        assert "version: 2.0.2" in (ROOT / name / "plugin.yaml").read_text()
+        assert "version: 2.0.3" in (ROOT / name / "plugin.yaml").read_text()
