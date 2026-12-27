@@ -89,23 +89,24 @@ except ImportError:  # loaded without package context
 _AUX_PREFERENCE = ("qwen3.6-flash", "deepseek-v4-flash-0731", "deepseek-v4-flash")
 _VISION_AUX_PREFERENCE = ("qwen3.6-flash", "qwen3.6-plus", "qwen3.7-plus")
 
-# One collapsed picker row for all four providers instead of four top-level
-# rows, matching how Hermes presents Qwen, Kimi and MiniMax. Hermes folds this
-# via ProviderProfile.group (display only; every slug stays individually
-# addressable via --provider and /model <provider>:<model>). The field landed
-# upstream after this plugin shipped, so it is passed only when the installed
-# Hermes has it — an older Hermes rejects unknown dataclass kwargs and would
-# fail to load the plugin entirely.
-_PICKER_GROUP = (
+_PICKER_PARAMETERS = inspect.signature(ProviderProfile).parameters
+_LEGACY_PICKER_GROUP = (
     "alibaba-token-plan",
     "Alibaba Token Plan",
     "Personal & Team tiers, Global & China",
 )
-_GROUP_KWARGS: dict[str, Any] = (
-    {"group": _PICKER_GROUP}
-    if "group" in getattr(ProviderProfile, "__dataclass_fields__", {})
-    else {}
-)
+# Current Hermes already groups its built-in Personal slugs under Qwen.
+# Its picker only applies plugin metadata to new rows, so join that group
+# when adding the Team rows. Older Hermes used a different constructor field.
+_GROUP_KWARGS: dict[str, Any] = {}
+if "picker_group" in _PICKER_PARAMETERS:
+    _GROUP_KWARGS["picker_group"] = (
+        "qwen",
+        "Qwen",
+        "Qwen Cloud / DashScope, Coding Plan, Token Plan & Qwen CLI OAuth",
+    )
+elif "group" in _PICKER_PARAMETERS:
+    _GROUP_KWARGS["group"] = _LEGACY_PICKER_GROUP
 
 # Always-thinking rows: enable_thinking:false returns 400 on the gateway
 # (probed 2026-09-18 for glm-5.3 and 2026-12-19 for glm-5.4 on the plan
