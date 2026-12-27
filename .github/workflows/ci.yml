@@ -55,12 +55,17 @@ jobs:
           repository: NousResearch/hermes-agent
           ref: 4f19896848cf7d09d934ec99c12f1c2e6c7de6ec
           path: hermes-agent
+      - name: Set up the released Hermes Python runtime
+        if: matrix.label == 'Linux, Python 3.13'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
       - name: Install released Hermes and native media test dependencies
         if: matrix.label == 'Linux, Python 3.13'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          python -m pip install -e ./hermes-agent ruamel.yaml rich requests python-dotenv
+          python -m pip install -e ./hermes-agent -r requirements-dev.txt "websockets>=14,<17"
       - name: Dispatch all four Token Plan media backends on released Hermes
         if: matrix.label == 'Linux, Python 3.13'
         env:
