@@ -149,6 +149,12 @@ exceptions. Listing is not entitlement proof: a 2026-12-19 probe of
 `kimi-k3.1-pro` on a Global Team seat returned `Access to model denied`, so
 that ID's inference acceptance remains unproven.
 
+The picker offers concrete chat models. Alibaba also lists the `auto` router
+on both editions. The supported-model tables name `qwen4-35b-a3b` for both
+editions, but it was absent from the Global Personal, Global Team, and China
+Team `/models` responses on 2026-12-27. The generated fallback follows the
+measured wiki catalogue.
+
 `supports_health_check` is enabled so Hermes can check endpoint reachability, but
 `GET /models` is not proof that every exact-ID model is listed or that a lapsed
 subscription can infer. Historical exact-ID inference and current listing
@@ -217,6 +223,11 @@ implemented subsets and evidence limits. Realtime calling and PCM streaming rema
 See the [Token Plan Wiki](https://github.com/oliver-mee/alibaba-token-plan-wiki)
 for the per-model endpoints, rates and dated entitlement evidence. Listing
 entitlement does not establish successful inference or a measured credit charge.
+
+Alibaba lists all three `happyhorse-1.1` video variants for both editions.
+They were absent from the Global Personal, Global Team, and China Team
+`/models` responses on 2026-12-27. The plugin retains their media metadata
+and uses the separate video endpoint for generation.
 
 <!-- BEGIN GENERATED:media-catalogue -->
 - `qwen-audio-3.0-tts-plus` (tts; team, personal; global, cn)

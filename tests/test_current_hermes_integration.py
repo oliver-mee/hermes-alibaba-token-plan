@@ -119,6 +119,17 @@ assert global_profile.default_aux_model == cn_profile.default_aux_model == "qwen
 assert global_profile.supports_health_check is cn_profile.supports_health_check is True
 assert "DASHSCOPE_API_KEY" not in global_profile.env_vars
 
+if "picker_group" in ProviderProfile.__dataclass_fields__:
+    from hermes_cli.models_catalog_static import group_providers
+
+    token_plan_slugs = (
+        global_profile.name, cn_profile.name,
+        global_team_profile.name, cn_team_profile.name,
+    )
+    picker_rows = group_providers(token_plan_slugs)
+    assert len(picker_rows) == 1, picker_rows
+    assert picker_rows[0]["members"] == list(token_plan_slugs)
+
 for profile in (global_profile, cn_profile):
     assert get_provider_profile(profile.name) is profile
     for alias in profile.aliases:
