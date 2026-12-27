@@ -16,6 +16,7 @@ import tempfile
 import time
 import uuid
 
+from agent.secret_scope import get_secret, is_multiplex_active
 from agent.tts_provider import TTSProvider
 try:
     from hermes_sdk.providers import interrupted as is_interrupted
@@ -95,9 +96,12 @@ class TokenPlanTTSProvider(TTSProvider):
         return (*aliases, canonical)
 
     def _key(self):
-        from tools.tool_backend_helpers import resolve_provider_secret
-        # Empty pool id prevents a generic credential pool from overriding tier isolation.
-        return next((key for name in self.key_names if (key := resolve_provider_secret(name, ""))), "")
+        if is_multiplex_active():
+            read_secret = get_secret
+        else:
+            from hermes_cli.config import get_env_value
+            read_secret = get_env_value
+        return next((key for name in self.key_names if (key := (read_secret(name) or "").strip())), "")
 
     def is_available(self):
         try:
