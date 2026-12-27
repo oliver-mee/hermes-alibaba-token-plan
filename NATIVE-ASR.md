@@ -9,7 +9,7 @@ New explicit providers are `alibaba-token-plan-team-asr`,
 `alibaba-token-plan-cn-asr` and `alibaba-token-plan-cn-team-asr`, using the
 matching canonical `ALIBABA_TOKEN_PLAN_*_API_KEY` only (China Personal also
 retains its own legacy alias). No cross-account or PAYG fallback. Select the
-provider under `stt.provider` and set its own language to `auto`.
+provider under `stt.provider` and set its language to `auto` or a supported language code.
 
 All use the existing synchronous multimodal HTTP payload and native transcription
 pipeline. New account routing is mocked-integration tested; actual Team/China
@@ -57,12 +57,15 @@ stt:
 ```
 
 The provider-specific `language: auto` overrides Hermes's global `en` default.
-Language/prompt hints are rejected before submission because support for those
-options on this exact Token Plan model has not been established. Clear any
-`stt.prompt` or pre-transcription hook prompt for this provider. The model and
-language settings use Hermes's existing provider configuration. A
-`pre_transcription` hook may override these settings, so an unsupported hook hint
-fails before upload with a configuration diagnostic. Unknown extra
+Set `language: en` for known English audio, or leave `language: auto` for
+automatic detection. The adapter sends a supported language code as one entry
+in `parameters.language_hints`. Use a code from the
+[Qwen-Audio-ASR HTTP API](https://docs.qwencloud.com/api-reference/speech-recognition/qwen-audio-asr/http-api#supported-language-codes).
+Clear `stt.prompt` for this provider. Pre-transcription hooks may override
+language or model, and unsupported values or free-text prompts fail before upload.
+The [Token Plan ASR guide](https://docs.qwencloud.com/token-plan/best-practices/speech-recognition)
+documents this request and response format. Language hint transmission is
+covered offline, and its live accuracy on the short English fixture is unverified. Unknown extra
 keyword arguments are ignored as required by Hermes. The model defaults to the
 ASR entry in the generated `MEDIA_MODELS` catalogue; other IDs are rejected.
 No new STT picker category is introduced; selection is via native configuration.
@@ -215,8 +218,7 @@ MIT attribution remains in `THIRD-PARTY-NOTICES-ASR.txt` and is now installed.
 Catalogue provenance: [public October23 `data/models.json`](https://github.com/oliver-mee/alibaba-token-plan-wiki/blob/56533ed251c632925f5242070c136542de07cd10/data/models.json).
 The ASR row is now active across both documented regions/tiers. Historical
 Global Personal success and unsuccessful streaming routes retain their dates.
-Generated media ordering and chat namespaces remain unchanged. The
-current vendor exact-model example still exposes only audio/format/sample-rate;
-its general contextualisation claim is insufficient to invent a hint parameter.
-We keep the conservative 180-second/7 MiB WAV limits below the catalogue's
+Generated media ordering and chat namespaces are preserved. The Token Plan
+guide also documents optional language codes. Free-text prompts remain
+unsupported by this adapter. We keep the conservative 180-second/7 MiB WAV limits below the catalogue's
 under-five-minute/10 MB input limits.

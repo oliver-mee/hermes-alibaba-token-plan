@@ -38,6 +38,39 @@ assert provider.generate("A cloud")["error_type"] == "missing_credentials"
 from tools.video_generation_tool import _handle_video_generate
 import json
 assert json.loads(_handle_video_generate({"prompt": "A cloud"}))["error_type"] == "missing_credentials"
+from pathlib import Path
+from unittest.mock import patch
+import httpx
+from agent.secret_scope import set_secret_scope, reset_secret_scope
+
+saved = Path.home() / "result.mp4"
+saved.write_bytes(b"synthetic video fixture")
+calls = []
+def vendor(request):
+    calls.append(request.method)
+    assert request.url.host == "token-plan.maas.qwencloudapi.com"
+    assert request.headers["Authorization"] == "Bearer synthetic-video-key"
+    if request.method == "POST":
+        assert request.url.path == "/api/v1/services/aigc/video-generation/video-synthesis"
+        assert json.loads(request.content)["model"] == "happyhorse-1.1-t2v"
+        return httpx.Response(200, json={"output": {"task_id": "synthetic-job"}})
+    assert request.url.path == "/api/v1/tasks/synthetic-job"
+    return httpx.Response(200, json={"output": {
+        "task_status": "SUCCEEDED", "video_url": "https://example.com/synthetic.mp4"}})
+
+client = httpx.Client(transport=httpx.MockTransport(vendor))
+token = set_secret_scope({"ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY": "synthetic-video-key"})
+try:
+    with patch.object(httpx, "Client", return_value=client), patch(
+        type(provider).__module__ + ".save_url_video", return_value=saved
+    ) as download:
+        result = json.loads(_handle_video_generate({"prompt": "A cloud"}))
+    assert result["success"] and Path(result["video"]) == saved, result
+    assert calls == ["POST", "GET"]
+    assert download.call_args.args == ("https://example.com/synthetic.mp4",)
+finally:
+    reset_secret_scope(token)
+
 '''
     result = subprocess.run([sys.executable, "-c", probe], cwd=tmp_path, env=env,
                             capture_output=True, text=True, timeout=60)

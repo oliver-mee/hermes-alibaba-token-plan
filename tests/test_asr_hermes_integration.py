@@ -33,7 +33,12 @@ from pathlib import Path
 from unittest.mock import patch
 from hermes_cli.plugins import PluginManager
 from agent.transcription_registry import get_provider
-from tools import transcription_tools
+try:
+    from speech.transcription import transcriber as transcription_tools
+except ModuleNotFoundError as exc:
+    if exc.name not in {"speech", "speech.transcription"}:
+        raise
+    from tools import transcription_tools
 manager = PluginManager()
 manager.discover_and_load()
 # Enabling one package loads all four native registries together. Only the root
@@ -101,6 +106,12 @@ if shutil.which('ffmpeg') and shutil.which('ffprobe'):
 else:
     print('Ogg conversion: NOT RUN (ffmpeg/ffprobe absent)')
 assert calls[0]['model'] == 'qwen-audio-3.0-asr-flash'
+assert 'language_hints' not in calls[0]['parameters']
+with patch.object(http.client, 'HTTPSConnection', Connection), patch.object(socket, 'create_connection', deny_network):
+    with patch.object(transcription_tools, '_apply_pre_transcription_hook', return_value=(None, 'en', None)):
+        english = transcription_tools.transcribe_audio(str(path))
+    assert english['success'], english
+    assert calls[-1]['parameters']['language_hints'] == ['en']
 # Host hooks must not silently lose unsupported hints or send unsupported fields.
 before = len(calls)
 with patch.object(http.client, 'HTTPSConnection', Connection), patch.object(socket, 'create_connection', deny_network):
@@ -135,7 +146,12 @@ if shutil.which('ffmpeg') and shutil.which('ffprobe'):
         refused = provider.transcribe(str(playlist))
     assert not refused['success'] and refused['error_kind'] == 'invalid_request', refused
     assert len(calls) == before + 2 and playlist.exists() and path.exists()
-from tools.transcription_streaming import streaming_available, open_streaming_session
+try:
+    from speech.transcription.streaming import streaming_available, open_streaming_session
+except ModuleNotFoundError as exc:
+    if exc.name not in {"speech", "speech.transcription"}:
+        raise
+    from tools.transcription_streaming import streaming_available, open_streaming_session
 stream_config = {'provider': provider.name, 'streaming': True,
                  provider.name: {'language': 'auto'}}
 assert not streaming_available(stream_config)

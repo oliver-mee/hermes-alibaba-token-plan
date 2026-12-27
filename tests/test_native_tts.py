@@ -20,6 +20,8 @@ def provider(monkeypatch):
     abc = types.ModuleType('agent.tts_provider')
     abc.TTSProvider = Base
     monkeypatch.setitem(sys.modules, 'agent.tts_provider', abc)
+    monkeypatch.setitem(sys.modules, 'agent.secret_scope', types.SimpleNamespace(
+        get_secret=lambda name: None, is_multiplex_active=lambda: True))
     monkeypatch.setitem(sys.modules, 'tools.interrupt', types.SimpleNamespace(is_interrupted=lambda: False))
     spec = importlib.util.spec_from_file_location('native_tts_test', ROOT / 'alibaba-token-plan-media/tts/provider.py')
     module = importlib.util.module_from_spec(spec)
@@ -129,15 +131,13 @@ def test_missing_key(provider, monkeypatch, tmp_path):
 
 def test_native_secret_resolver_is_region_and_tier_isolated(provider, monkeypatch):
     calls = []
-    helper = types.ModuleType('tools.tool_backend_helpers')
-    def resolve(name, pool):
-        calls.append((name, pool))
+    def resolve(name):
+        calls.append(name)
         return 'synthetic' if name == 'ALIBABA_TOKEN_PLAN_CN_TEAM_API_KEY' else ''
-    helper.resolve_provider_secret = resolve
-    monkeypatch.setitem(sys.modules, 'tools.tool_backend_helpers', helper)
+    monkeypatch.setattr(provider, 'get_secret', resolve)
     # Retrieve the original method hidden by the fixture patch.
     assert provider.original_key(provider.TokenPlanTTSProvider('cn', 'team')) == 'synthetic'
-    assert calls == [('ALIBABA_TOKEN_PLAN_CN_TEAM_API_KEY', '')]
+    assert calls == ['ALIBABA_TOKEN_PLAN_CN_TEAM_API_KEY']
 
 
 def test_native_metadata_is_local_and_model_specific(provider, monkeypatch):
@@ -342,20 +342,18 @@ def test_concurrent_calls_have_separate_tasks_and_artifacts(provider, monkeypatc
 ])
 def test_scoped_key_alias_precedence(provider, monkeypatch, region, tier, names):
     calls = []
-    helper = types.ModuleType('tools.tool_backend_helpers')
     values = {}
-    def resolve(name, pool):
-        calls.append((name, pool))
+    def resolve(name):
+        calls.append(name)
         return values.get(name, '')
-    helper.resolve_provider_secret = resolve
-    monkeypatch.setitem(sys.modules, 'tools.tool_backend_helpers', helper)
+    monkeypatch.setattr(provider, 'get_secret', resolve)
     p = provider.TokenPlanTTSProvider(region, tier)
     assert provider.original_key(p) == ''
-    assert calls == [(name, '') for name in names]
+    assert calls == names
     values.update({names[0]: 'legacy-or-canonical', names[-1]: 'canonical'})
     calls.clear()
     assert provider.original_key(p) == values[names[0]]
-    assert calls == [(names[0], '')]
+    assert calls == [names[0]]
 
 
 def test_old_host_registration_guard(tmp_path):

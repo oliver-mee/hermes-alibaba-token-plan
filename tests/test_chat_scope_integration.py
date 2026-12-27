@@ -38,7 +38,7 @@ def fetch(self, *, api_key, base_url, **kwargs):
     assert api_key != 'process-synthetic', 'Borrowed process credentials'
     calls.append((api_key, base_url))
     if api_key == 'scope-b' and base_url == profile.base_url:
-        return ['qwen3.6-flash']
+        return ['qwen3.8-flash']
     return ['deepseek-v4-flash-0731']
 type(profile).fetch_models = fetch
 set_multiplex_active(True)
@@ -49,12 +49,12 @@ def scoped(mapping):
     finally:
         reset_secret_scope(token)
 try:
-    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-b'}) == 'qwen3.6-flash'
-    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-c'}) == 'deepseek-v4-flash-0731'
-    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-b'}) == 'qwen3.6-flash'
+    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-b'}) == 'qwen3.8-flash'
+    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-c'}) == ''
+    assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-b'}) == 'qwen3.8-flash'
     assert len(calls) == 2, 'Cache mixed credentials or lost normal reuse'
     assert scoped({'ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY': 'scope-b',
-                   'ALIBABA_TOKEN_PLAN_BASE_URL': 'https://example.invalid/v1'}) == 'deepseek-v4-flash-0731'
+                   'ALIBABA_TOKEN_PLAN_BASE_URL': 'https://example.invalid/v1'}) == ''
     assert len(calls) == 3, 'Cache mixed endpoints'
     assert scoped({}) == '', 'Empty scope borrowed process credentials/cache'
     assert profile.resolve_aux_model() == '', 'Unbound multiplexer borrowed credentials/cache'

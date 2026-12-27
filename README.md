@@ -127,7 +127,11 @@ Do not put keys in source files, `config.yaml`, screenshots, or logs. Token Plan
 
 ## Personal and Team discovery
 
-Authenticated `/models` discovery remains enabled. The response is intersected with each provider's own measured tier catalogue, preserving canonical order and excluding image, video, audio, and unknown IDs. One explicit exception is `UNLISTED_MODELS`: IDs that are absent from `/models` but have been proven callable by exact ID are retained so they remain selectable.
+Authenticated `/models` discovery remains enabled. On Hermes 1.1.1, the plugin's
+normal provider picker keeps a successful partial or empty list and uses the
+tier fallback when discovery fails. First-time setup and explicit relay
+pickers still apply Hermes's own catalogue rules. Older Hermes versions
+without the picker hook also keep their existing merge behaviour. The response is intersected with each provider's own measured tier catalogue, preserving canonical order and excluding image, video, audio, and unknown IDs. One explicit exception is `UNLISTED_MODELS`: IDs that are absent from `/models` but have been proven callable by exact ID are retained so they remain selectable.
 
 <!-- BEGIN GENERATED:tier-summary -->
 - Personal keys currently resolve to 15 chat models.
@@ -148,6 +152,12 @@ tiers and `kimi-k3.1-pro` to Team only, and has no current unlisted chat
 exceptions. Listing is not entitlement proof: a 2026-12-19 probe of
 `kimi-k3.1-pro` on a Global Team seat returned `Access to model denied`, so
 that ID's inference acceptance remains unproven.
+
+The picker offers concrete chat models. Alibaba also lists the `auto` router
+on both editions. The supported-model tables name `qwen4-35b-a3b` for both
+editions, but it was absent from the Global Personal, Global Team, and China
+Team `/models` responses on 2026-12-27. The generated fallback follows the
+measured wiki catalogue.
 
 `supports_health_check` is enabled so Hermes can check endpoint reachability, but
 `GET /models` is not proof that every exact-ID model is listed or that a lapsed
@@ -202,7 +212,11 @@ evidence remain separate from current inference acceptance.
 23. `MiniMax-M2.5`
 <!-- END GENERATED -->
 
-`qwen3.7-plus` is the recommended general default. `qwen3.6-flash` is the Hermes auxiliary model.
+`qwen4-max` is the recommended main model for all four profiles. `qwen3.8-flash`
+is the plugin's sole auxiliary choice for text and vision. Hermes can still
+inherit the primary model for tasks whose provider is set to `auto`. To use
+the plugin default for a task, select the Token Plan provider for that task
+and leave its model unset.
 
 ## Media catalogue
 
@@ -217,6 +231,11 @@ implemented subsets and evidence limits. Realtime calling and PCM streaming rema
 See the [Token Plan Wiki](https://github.com/oliver-mee/alibaba-token-plan-wiki)
 for the per-model endpoints, rates and dated entitlement evidence. Listing
 entitlement does not establish successful inference or a measured credit charge.
+
+Alibaba lists all three `happyhorse-1.1` video variants for both editions.
+They were absent from the Global Personal, Global Team, and China Team
+`/models` responses on 2026-12-27. The plugin retains their media metadata
+and uses the separate video endpoint for generation.
 
 <!-- BEGIN GENERATED:media-catalogue -->
 - `qwen-audio-3.0-tts-plus` (tts; team, personal; global, cn)
@@ -266,26 +285,26 @@ Hermes reasoning controls are translated only for models whose Token Plan behavi
 - `qwen3.8-max` effort maps as follows: `minimal` and `low` to `low`, `medium` to `medium`, and `high`, `xhigh` or `max` to `xhigh`.
 - Unknown models receive no provider-specific thinking fields.
 
-The plugin does not force a provider-wide vision flag. Hermes reads per-model metadata from models.dev. Seven current chat models accept image and video input:
+Hermes uses per-model metadata for image attachments. The provider-wide
+vision flag describes support for images in tool results.
 
-- `qwen3.8-max`
-- `qwen3.7-plus`
-- `qwen3.6-plus`
-- `qwen3.6-flash`
-- `kimi-k2.7-code`
-- `kimi-k2.6`
-- `kimi-k2.5`
-
-The remaining chat models are text-only. Image and video generation IDs are intentionally excluded from this chat provider's picker.
+QwenCloud documents image understanding for the exact `qwen3.8-flash` ID on
+Global [Token Plan Individual](https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview)
+and [Team](https://docs.qwencloud.com/token-plan/team/token-plan-team-overview).
+Its [Token Plan vision guide](https://docs.qwencloud.com/token-plan/best-practices/add-vision-skill)
+shows that callers can pass images directly. The recorded Team probes exercised
+text and tool calls. The Hermes vision fixture checks model selection and the
+request payload with a local stub. Live image inference on either tier remains
+unverified. Image and video generation IDs stay outside the chat picker.
 
 ## Use
 
 ```bash
 hermes model
-hermes chat --provider alibaba-token-plan --model qwen3.7-plus          # Global, Personal
-hermes chat --provider alibaba-token-plan-team --model qwen3.6-plus     # Global, Team
-hermes chat --provider alibaba-token-plan-cn --model qwen3.7-plus       # China, Personal
-hermes chat --provider alibaba-token-plan-cn-team --model qwen3.6-plus  # China, Team
+hermes chat --provider alibaba-token-plan --model qwen4-max          # Global, Personal
+hermes chat --provider alibaba-token-plan-team --model qwen4-max     # Global, Team
+hermes chat --provider alibaba-token-plan-cn --model qwen4-max       # China, Personal
+hermes chat --provider alibaba-token-plan-cn-team --model qwen4-max  # China, Team
 ```
 
 Aliases remain available:

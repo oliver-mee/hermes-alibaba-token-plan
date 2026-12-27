@@ -46,8 +46,14 @@ assert p.default_model() == 'qwen-audio-3.0-tts-plus'
 assert p.default_voice() == 'longanlingxin'
 assert not p.streams_pcm
 from tools import tts_tool
-from tools.tts_tool_delivery import _resolve_max_text_length
-from tools.tts_streaming import resolve_streaming_provider
+try:
+    from speech.synthesis.delivery import _resolve_max_text_length
+    from speech.synthesis.streaming import resolve_streaming_provider
+except ModuleNotFoundError as exc:
+    if exc.name not in {"speech", "speech.synthesis"}:
+        raise
+    from tools.tts_tool_delivery import _resolve_max_text_length
+    from tools.tts_streaming import resolve_streaming_provider
 cfg = {'provider': p.name, 'voice': 'longanlingxin', p.name: {'max_text_length': 2000}}
 assert _resolve_max_text_length(p.name, cfg) == 2000
 audio = b'ID3mock-audio'

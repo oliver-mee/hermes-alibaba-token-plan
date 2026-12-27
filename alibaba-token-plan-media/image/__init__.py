@@ -19,7 +19,7 @@ from agent.image_gen_provider import (
 )
 from agent.secret_scope import get_secret
 
-from .media import cache_image, source_image
+from .media import cache_image, is_interrupted, source_image
 
 CATALOGUE = json.loads(Path(__file__).with_name("catalogue.json").read_text())
 # Catalogue eligibility and a supported wire contract are separate gates. A
@@ -282,7 +282,6 @@ class TokenPlanImageProvider(ImageGenProvider):
             payload = {"model": model, "input": {"messages": [{"role": "user", "content": content}]},
                        "parameters": params}
             asynchronous = CONTRACTS[model]["async"]
-            from tools.interrupt import is_interrupted
             if is_interrupted():
                 raise ImageError("Image generation interrupted before submission", "interrupted")
             # No other model or endpoint is tried after a rejection/ambiguous POST.
