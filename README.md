@@ -284,11 +284,14 @@ Hermes reasoning controls are translated only for models whose Token Plan behavi
 Hermes uses per-model metadata for image attachments. The provider-wide
 vision flag describes support for images in tool results.
 
-`qwen3.8-flash` accepts image and video input and returns text. Both the
-[Global model card](https://www.qwencloud.com/models/qwen3.8-flash) and the
-[Token Plan catalogue](https://github.com/oliver-mee/alibaba-token-plan-wiki/blob/d830e9831135fc13a7bc32eb460093f4d523be39/data/models.json)
-record those modalities. Image and video generation IDs stay outside the chat
-picker.
+QwenCloud documents image understanding for the exact `qwen3.8-flash` ID on
+Global [Token Plan Individual](https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview)
+and [Team](https://docs.qwencloud.com/token-plan/team/token-plan-team-overview).
+Its [Token Plan vision guide](https://docs.qwencloud.com/token-plan/best-practices/add-vision-skill)
+shows that callers can pass images directly. The recorded Team probes exercised
+text and tool calls. The Hermes vision fixture checks model selection and the
+request payload with a local stub. Live image inference on either tier remains
+unverified. Image and video generation IDs stay outside the chat picker.
 
 ## Use
 
