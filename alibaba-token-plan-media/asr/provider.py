@@ -36,6 +36,10 @@ MAX_RESPONSE = 1024 * 1024
 # with a file-only protocol whitelist. Keep ordinary voice-note containers.
 DEMUXERS = "wav,mp3,ogg,flac,aac,mov,matroska,webm,aiff,au,amr"
 ROUTE = "/api/v1/services/aigc/multimodal-generation/generation"
+# Qwen-Audio-ASR HTTP API language codes for the 3.0 Flash model.
+LANGUAGE_CODES = frozenset(
+    "zh en ja ko vi th id ms tl hi ar fr de es pt ru it nl sv da fi no el pl cs hu ro bg hr sk".split()
+)
 # Match the chat plugin's legacy-first Personal credential precedence.
 KEYS = ("QWEN_TOKEN_PLAN_API_KEY", "BAILIAN_TOKEN_PLAN_API_KEY",
         "ALIBABA_TOKEN_PLAN_API_KEY", "ALIBABA_TOKEN_PLAN_PERSONAL_API_KEY")
@@ -198,8 +202,10 @@ def extract_transcript(payload):
         raise ASRError("ASR response is missing output", "response")
     text = output.get("text")
     if text is None:
-        nested = output.get("output", {})
-        sentence = nested.get("sentence", {}) if isinstance(nested, dict) else {}
+        sentence = output.get("sentence")
+        if sentence is None:
+            nested = output.get("output")
+            sentence = nested.get("sentence") if isinstance(nested, dict) else None
         text = sentence.get("text") if isinstance(sentence, dict) else None
     if not isinstance(text, str):
         raise ASRError("ASR response is missing a transcript", "response")
@@ -250,8 +256,13 @@ class TokenPlanASR(TranscriptionProvider):
             model = model or self.default_model()
             if model not in {item["id"] for item in self.list_models()}:
                 raise ASRError("Unsupported Token Plan ASR model")
-            if language not in (None, "", "auto") or extra.get("prompt"):
-                raise ASRError(f"Language and prompt hints are unverified for this exact model; set stt.{self.name}.language: auto and clear stt.prompt / pre_transcription prompt hints")
+            language = language.strip().lower() if isinstance(language, str) else language
+            if language not in (None, "", "auto") and (
+                not isinstance(language, str) or language not in LANGUAGE_CODES
+            ):
+                raise ASRError(f"Set stt.{self.name}.language to a supported language code such as en, or auto")
+            if extra.get("prompt"):
+                raise ASRError("Free-text prompts are unsupported; clear stt.prompt / pre_transcription prompt hints")
             key = next((value for name in self.keys if (value := get_secret(name))), None)
             if not key:
                 raise ASRError(f"Set {self.keys[-1]} for {self.display_name}; no PAYG fallback", "credential")
@@ -259,6 +270,8 @@ class TokenPlanASR(TranscriptionProvider):
             payload = {"model": model, "input": {"messages": [{"role": "user", "content": [
                 {"type": "input_audio", "input_audio": {"data": "data:audio/wav;base64," + base64.b64encode(audio).decode("ascii")}}
             ]}]}, "parameters": {"format": "wav", "sample_rate": "16000"}}
+            if language not in (None, "", "auto"):
+                payload["parameters"]["language_hints"] = [language]
             result = post(payload, key, self.host)
             transcript = extract_transcript(result)
             return {"success": True, "transcript": transcript, "provider": self.name}

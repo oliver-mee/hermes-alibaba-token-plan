@@ -106,6 +106,12 @@ if shutil.which('ffmpeg') and shutil.which('ffprobe'):
 else:
     print('Ogg conversion: NOT RUN (ffmpeg/ffprobe absent)')
 assert calls[0]['model'] == 'qwen-audio-3.0-asr-flash'
+assert 'language_hints' not in calls[0]['parameters']
+with patch.object(http.client, 'HTTPSConnection', Connection), patch.object(socket, 'create_connection', deny_network):
+    with patch.object(transcription_tools, '_apply_pre_transcription_hook', return_value=(None, 'en', None)):
+        english = transcription_tools.transcribe_audio(str(path))
+    assert english['success'], english
+    assert calls[-1]['parameters']['language_hints'] == ['en']
 # Host hooks must not silently lose unsupported hints or send unsupported fields.
 before = len(calls)
 with patch.object(http.client, 'HTTPSConnection', Connection), patch.object(socket, 'create_connection', deny_network):

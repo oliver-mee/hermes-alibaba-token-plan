@@ -84,7 +84,7 @@ def test_payload_and_silence(asr, audio, monkeypatch):
     assert base64.b64decode(data.split(",")[1]) == audio.read_bytes()
 
 
-@pytest.mark.parametrize("kwargs", [{"model": "other"}, {"language": "en"}, {"prompt": "hint"}])
+@pytest.mark.parametrize("kwargs", [{"model": "other"}, {"language": "zh-HK"}, {"language": "tr"}, {"prompt": "hint"}])
 def test_unsupported_options_never_submit(asr, audio, monkeypatch, kwargs):
     monkeypatch.setattr(asr, "post", lambda *args: pytest.fail("HTTP must not run"))
     assert not asr.TokenPlanASR().transcribe(str(audio), **kwargs)["success"]
@@ -112,6 +112,8 @@ def test_unsafe_inputs(asr, tmp_path, monkeypatch, kind):
 
 
 @pytest.mark.parametrize("payload,text", [({"output": {"text": " hello "}}, "hello"),
+    ({"output": {"sentence": {"text": " hello "}}}, "hello"),
+    ({"output": {"text": "", "sentence": {"text": "ignore"}}}, ""),
     ({"output": {"output": {"sentence": {"text": "你好"}}}}, "你好")])
 def test_extract(asr, payload, text):
     assert asr.extract_transcript(payload) == text

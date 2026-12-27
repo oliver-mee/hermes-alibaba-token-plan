@@ -9,6 +9,8 @@
   Hermes still controls first-time setup and explicit relay catalogue behaviour.
 - Make `qwen3.8-flash` the default auxiliary model on all four profiles.
   Keep `qwen3.6-flash` in the live auxiliary preference lists.
+- Pass documented language hints to Token Plan file transcription and read
+  sentence-level transcripts when the top-level text is absent.
 - Restore the required PR-body policy check using a read-only pull request workflow.
 
 ## 2.0.2 (2026-12-19)
