@@ -96,18 +96,30 @@ Neither uninstall path removes the operator's credentials or changes the chosen
 chat, image, video, TTS or STT provider. Preserve a recoverable copy of customised
 plugin files before any removal.
 
-## Updates before catalog acceptance
+## Upgrading a release-pack install
 
-The release pack uses explicit repository/subdirectory pins so it can be used
-before the upstream catalog PR is accepted. Hermes records these as **custom,
-pinned** sources. Ordinary `plugins update` refuses to move a custom pin.
-Review the next release pack and record each component's intended enabled state.
-If replacement must remain paused, first use `hermes plugins disable <plugin-name>`
-for that component. Install the desired exact revision explicitly with
-`hermes plugins install --force --ref <full-sha> --yes-deps --no-enable <owner/repo/subdir>`
-for each source. `--no-enable` suppresses a new enable request; it preserves an
-already-enabled component when replacing it. Verify the resulting state, then
-restore the recorded enabled state explicitly when ready to use the replacement.
-Never use a branch tip to move a release pin. After catalog admission, install
-by the reviewed catalog entry names to obtain catalog provenance and SHA-bump
-updates. Custom pack provenance must not be described as already catalog-reviewed.
+Download `hermes-pack.yaml` from the [release](https://github.com/oliver-mee/hermes-alibaba-token-plan/releases)
+you want, then run these commands in an interactive terminal:
+
+```sh
+hermes plugins pack show ./hermes-pack.yaml
+hermes plugins pack install --force ./hermes-pack.yaml
+```
+
+The pack pins chat and media to the same commit and enables both components.
+If you intentionally keep one disabled, use the exact-ref install command
+below instead. The pack is not atomic; see [Partial installs and recovery](#partial-installs-and-recovery)
+if one component fails.
+
+Some Hermes versions report `provenance drift` for `alibaba-token-plan-provider`.
+This is a [known Hermes updater bug](https://github.com/NousResearch/hermes-agent/issues/126910):
+a native subdirectory install does not include `.git`, and reinstalling the same
+release won't clear the warning. Use the next release pack to upgrade, not the
+reinstall suggestion. For media, a named `hermes plugins update alibaba-token-plan-media`
+switches to the reviewed catalog pin, which may be older than the release pack
+or include fewer media backends.
+
+To replace one component at an exact release commit without requesting a new
+enable, use `hermes plugins install --force --ref <full-sha> --no-enable <owner/repo/subdir>`.
+An already-enabled component stays enabled; disable it first if you need it to
+remain disabled after replacement.
